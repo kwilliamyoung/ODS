@@ -7,7 +7,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 menu_source="$(sed -n '/^show_install_menu() {/,/^}/p' "$ROOT/installers/lib/ui.sh")"
 [[ -n "$menu_source" ]] || { echo "FAIL: show_install_menu not found" >&2; exit 1; }
-# Answer the prompt from stdin instead of the terminal.
+# The menu no longer reads a choice. A leftover tty redirect is still stripped
+# so an older function body can be eval'd the same way.
 menu_source="${menu_source//< \/dev\/tty/}"
 
 pass=0
@@ -38,18 +39,16 @@ expect() {
 }
 
 expect 'Full Stack keeps explicit --no-hermes' 1 true false false
-expect 'Enter (default Full Stack) keeps explicit --no-hermes' '' true false false
-expect 'Invalid choice keeps explicit --no-hermes' x true false false
-expect 'Core Only keeps explicit --hermes' 2 true true true
-expect 'Full Stack still enables Hermes without a flag' 1 false false true
-expect 'Core Only still disables Hermes without a flag' 2 false true false
-expect 'Fresh Enter selects Core Only' '' false true false
-expect 'Fresh invalid choice selects Core Only' x false true false
-expect 'Existing Enter keeps disabled Hermes' '' false false false HERMES true
-expect 'Existing invalid choice keeps disabled Hermes' x false false false HERMES true
-expect 'Existing Enter keeps enabled Hermes' '' false true true HERMES true
-expect 'Existing Keep current keeps disabled Hermes' 4 false false false HERMES true
-expect 'Fresh Keep current resolves to Core Only' 4 false true false HERMES false
+expect 'A typed choice cannot turn explicit --no-hermes back on' 2 true false false
+expect 'Enter keeps explicit --no-hermes' '' true false false
+expect 'Explicit --hermes stays on' 2 true true true
+expect 'Full Stack enables Hermes without a flag' 1 false false true
+expect 'A core-only keypress still enables Hermes' 2 false true true
+expect 'Enter selects the full stack' '' false true true
+expect 'An invalid keypress still selects the full stack' x false true true
+expect 'A rerun enables Hermes when it was off' '' false false true HERMES true
+expect 'A rerun keeps Hermes on' '' false true true HERMES true
+expect 'Keep-current is no longer a choice; Hermes is enabled' 4 false false true HERMES true
 
 # The legacy OpenClaw extension was removed; no preset may select it.
 if grep -q 'OPENCLAW' <<<"$menu_source"; then

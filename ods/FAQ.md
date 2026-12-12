@@ -21,10 +21,10 @@ ODS installs a local AI stack on your own hardware:
   models;
 - Open WebUI (http://localhost:3000) as the chat UI on hosts without Portal.
 
-The default **Core Only** install is deliberately small. **Full Stack** (or
-`ods enable <service>` followed by `ods start <service>` later) adds voice (Whisper speech-to-text through
-Speaches, Kokoro text-to-speech), n8n workflows, RAG (Qdrant and embeddings),
-Privacy Shield, Hermes, ComfyUI and more. LiteLLM is part of Core.
+The installer selects the **full stack** (~16GB) and does not ask. That includes
+voice (Whisper speech-to-text through Speaches, Kokoro text-to-speech), n8n
+workflows, RAG (Qdrant and embeddings), Privacy Shield, Hermes, ComfyUI and more.
+LiteLLM is part of the install. `ods enable <service>` still adds a service later.
 
 ### What are the minimum requirements?
 The Linux preflight checks free disk space (a blocker) and recommends RAM (a warning)

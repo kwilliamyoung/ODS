@@ -758,34 +758,10 @@ show_tier_recommendation() {
 
 # Show installation menu
 show_install_menu() {
-    local default_choice=2
-    [[ "${ODS_EXISTING_INSTALL:-false}" == true ]] && default_choice=4
+    # Do not ask. A new install and a rerun both take the full stack.
+    INSTALL_CHOICE=1
     echo ""
-    ai "Choose the services you want to install."
-    echo ""
-    echo -e "  ${BGRN}[1]${NC} Full Stack"
-    echo "      Chat + Voice + Workflows + Document Q&A + AI Agents"
-    echo "      ~16GB download, all features enabled"
-    echo ""
-    echo -e "  ${BGRN}[2]${NC} Core Only ${AMB}(recommended for new installs)${NC}"
-    echo "      Chat interface + API"
-    echo "      ~12GB download, minimal footprint"
-    echo ""
-    echo -e "  ${BGRN}[3]${NC} Custom"
-    echo "      Choose exactly what you want"
-    echo ""
-    if [[ "${ODS_EXISTING_INSTALL:-false}" == true ]]; then
-        echo -e "  ${BGRN}[4]${NC} Keep current selection"
-        echo "      Preserve optional services already installed"
-        echo ""
-    fi
-    read -p "  Select an option [$default_choice]: " -r INSTALL_CHOICE < /dev/tty
-    INSTALL_CHOICE="${INSTALL_CHOICE:-$default_choice}"
-    case "$INSTALL_CHOICE" in
-        1|2|3) ;;
-        4) [[ "${ODS_EXISTING_INSTALL:-false}" == true ]] || INSTALL_CHOICE="$default_choice" ;;
-        *) warn "Invalid choice '$INSTALL_CHOICE', using option $default_choice"; INSTALL_CHOICE="$default_choice" ;;
-    esac
+    ai "Installing the full stack (~16GB download)."
     echo ""
     case "$INSTALL_CHOICE" in
         1)
