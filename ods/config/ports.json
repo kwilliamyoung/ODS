@@ -19,6 +19,13 @@
       "include_in_example": false
     },
     {
+      "env_var": "LIBRECHAT_PORT",
+      "external_default": 3080,
+      "service_id": "librechat",
+      "internal_port": 3080,
+      "manifest_service": "librechat"
+    },
+    {
       "env_var": "SEARXNG_PORT",
       "external_default": 8888,
       "service_id": "searxng",

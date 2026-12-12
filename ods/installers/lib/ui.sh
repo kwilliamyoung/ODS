@@ -781,6 +781,11 @@ show_install_menu() {
             ENABLE_PERPLEXICA=true
             ENABLE_PRIVACY_SHIELD=true
             ENABLE_LANGFUSE=true
+            # LibreChat is the chat UI. Open WebUI stays off unless the
+            # command line asked for it (--with-webui).
+            ENABLE_LIBRECHAT=true
+            [[ "${WEBUI_EXPLICIT:-false}" == true ]] || ENABLE_OPEN_WEBUI=false
+            log "Chat UI: LibreChat (Open WebUI is not installed)"
 
             # Disable image generation on low-tier systems (insufficient RAM/VRAM)
             # ComfyUI requires shm_size 8GB + 24GB memory limit

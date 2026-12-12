@@ -161,6 +161,7 @@ ODS_EXISTING_INSTALL=false
 [[ -f "$INSTALL_DIR/.env" ]] && ODS_EXISTING_INSTALL=true
 ODS_GATEWAY_ONLY=false
 ENABLE_OPEN_WEBUI=true
+ENABLE_LIBRECHAT=false
 WEBUI_EXPLICIT=false
 if $ODS_EXISTING_INSTALL &&
    [[ "$(external_llm_env_value "$INSTALL_DIR/.env" ODS_GATEWAY_ONLY || true)" == true ]]; then

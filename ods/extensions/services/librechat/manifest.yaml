@@ -1,0 +1,49 @@
+schema_version: ods.services.v1
+
+compatibility:
+  ods_min: "2.0.0"
+
+service:
+  id: librechat
+  name: LibreChat
+  aliases: [chat, libre]
+  container_name: ods-librechat
+  host_env: LIBRECHAT_HOST
+  default_host: librechat
+  port: 3080
+  external_port_env: LIBRECHAT_PORT
+  external_port_default: 3080
+  health: /
+  ui_path: /
+  type: docker
+  gpu_backends: [all]
+  compose_file: compose.yaml
+  category: optional
+  depends_on: [llama-server]
+  startup_timeout: 120
+  llm:
+    consumes: true
+    route: gateway
+    pinning: none
+    min_context: 0
+    probe:
+      kind: chat
+      path: /api/models
+      auth: none
+
+features:
+  - id: librechat
+    name: LibreChat
+    description: Family chat UI pointed at the local ODS model server
+    icon: MessageSquare
+    category: productivity
+    requirements:
+      services: [librechat]
+      vram_gb: 0
+    enabled_services_all: [librechat]
+    setup_time: ~2 minutes
+    priority: 2
+    launch:
+      type: service
+      service: librechat
+    gpu_backends: [all]

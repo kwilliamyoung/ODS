@@ -1,0 +1,16 @@
+# LibreChat talks to the ODS model server (llama-server, or LiteLLM when
+# the installer points OPEN_WEBUI_LLM_BASE_URL at the gateway). Values are
+# filled from the container environment.
+version: 1.2.8
+cache: true
+endpoints:
+  custom:
+    - name: "ODS"
+      apiKey: "${LIBRECHAT_LLM_API_KEY}"
+      baseURL: "${LIBRECHAT_LLM_BASE_URL}"
+      models:
+        default:
+          - local
+        fetch: true
+      titleConvo: true
+      modelDisplayLabel: "ODS"

@@ -50,6 +50,25 @@ expect 'A rerun enables Hermes when it was off' '' false false true HERMES true
 expect 'A rerun keeps Hermes on' '' false true true HERMES true
 expect 'Keep-current is no longer a choice; Hermes is enabled' 4 false false true HERMES true
 
+chat="$(
+    ai() { :; }; ai_warn() { :; }; warn() { :; }; log() { :; }; signal() { :; }
+    BGRN='' AMB='' NC=''
+    eval "$menu_source"
+    TIER=3
+    WEBUI_EXPLICIT=false
+    ENABLE_OPEN_WEBUI=true
+    ENABLE_LIBRECHAT=false
+    show_install_menu >/dev/null
+    printf '%s %s' "$ENABLE_OPEN_WEBUI" "$ENABLE_LIBRECHAT"
+)"
+if [[ "$chat" == "false true" ]]; then
+    echo "PASS: full stack installs LibreChat and not Open WebUI"
+    pass=$((pass + 1))
+else
+    echo "FAIL: full stack chat selection was '$chat', expected 'false true'"
+    fail=$((fail + 1))
+fi
+
 # The legacy OpenClaw extension was removed; no preset may select it.
 if grep -q 'OPENCLAW' <<<"$menu_source"; then
     echo "FAIL: install menu still selects the removed legacy OpenClaw extension"

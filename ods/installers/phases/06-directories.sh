@@ -1001,6 +1001,11 @@ SERVICE_PORT_DEFAULTS
     # Secrets: reuse existing values, generate only if missing
     WEBUI_SECRET=$(_phase06_env_hex_secret WEBUI_SECRET 32)
     N8N_PASS=$(_env_get N8N_PASS "$(openssl rand -base64 16 2>/dev/null || head -c 16 /dev/urandom | base64)")
+    LIBRECHAT_JWT_SECRET=$(_phase06_env_hex_secret LIBRECHAT_JWT_SECRET 32)
+    LIBRECHAT_JWT_REFRESH_SECRET=$(_phase06_env_hex_secret LIBRECHAT_JWT_REFRESH_SECRET 32)
+    LIBRECHAT_CREDS_KEY=$(_phase06_env_hex_secret LIBRECHAT_CREDS_KEY 32)
+    LIBRECHAT_CREDS_IV=$(_phase06_env_hex_secret LIBRECHAT_CREDS_IV 16)
+    LIBRECHAT_MEILI_KEY=$(_phase06_env_hex_secret LIBRECHAT_MEILI_KEY 32)
     LITELLM_KEY=$(_phase06_env_hex_secret LITELLM_KEY 16 "sk-ods-")
     ODS_WINDOWS_SYSTEM_DIRECTORY="$(_env_get_explicit_first ODS_WINDOWS_SYSTEM_DIRECTORY '')"
     ODS_WSL_STATE_ROOT="$(_env_get_explicit_first ODS_WSL_STATE_ROOT '')"
@@ -1694,6 +1699,13 @@ REMOTE_PROVIDER_DATA_GID=$(id -g 2>/dev/null || echo 1000)
 ODS_MODE=${ODS_MODE_VALUE}
 ODS_GATEWAY_ONLY=${ODS_GATEWAY_ONLY:-false}
 ENABLE_OPEN_WEBUI=${ENABLE_OPEN_WEBUI:-true}
+ENABLE_LIBRECHAT=${ENABLE_LIBRECHAT:-false}
+LIBRECHAT_PORT=${LIBRECHAT_PORT:-3080}
+LIBRECHAT_JWT_SECRET=$(dotenv_value "${LIBRECHAT_JWT_SECRET}")
+LIBRECHAT_JWT_REFRESH_SECRET=$(dotenv_value "${LIBRECHAT_JWT_REFRESH_SECRET}")
+LIBRECHAT_CREDS_KEY=$(dotenv_value "${LIBRECHAT_CREDS_KEY}")
+LIBRECHAT_CREDS_IV=$(dotenv_value "${LIBRECHAT_CREDS_IV}")
+LIBRECHAT_MEILI_KEY=$(dotenv_value "${LIBRECHAT_MEILI_KEY}")
 ENABLE_DEVTOOLS=${ENABLE_DEVTOOLS:-false}
 ODS_MODEL_SWITCHBOARD=$(dotenv_value "${ODS_MODEL_SWITCHBOARD_VALUE}")
 LLM_API_URL=$(dotenv_value "${LLM_API_URL_VALUE}")

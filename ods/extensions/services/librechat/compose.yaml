@@ -1,0 +1,87 @@
+# LibreChat is the chat UI. Open WebUI is not started by the full stack.
+# The published LibreChat image is used until the FamilyAI fork publishes one.
+services:
+  librechat:
+    image: registry.librechat.ai/librechat-ai/librechat-dev:latest
+    container_name: ods-librechat
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      librechat-mongodb:
+        condition: service_started
+      librechat-meilisearch:
+        condition: service_started
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      TRUST_PROXY: "0"
+      MONGO_URI: mongodb://librechat-mongodb:27017/LibreChat
+      MEILI_HOST: http://librechat-meilisearch:7700
+      MEILI_MASTER_KEY: ${LIBRECHAT_MEILI_KEY:?LIBRECHAT_MEILI_KEY must be set in .env}
+      JWT_SECRET: ${LIBRECHAT_JWT_SECRET:?LIBRECHAT_JWT_SECRET must be set in .env}
+      JWT_REFRESH_SECRET: ${LIBRECHAT_JWT_REFRESH_SECRET:?LIBRECHAT_JWT_REFRESH_SECRET must be set in .env}
+      CREDS_KEY: ${LIBRECHAT_CREDS_KEY:?LIBRECHAT_CREDS_KEY must be set in .env}
+      CREDS_IV: ${LIBRECHAT_CREDS_IV:?LIBRECHAT_CREDS_IV must be set in .env}
+      ALLOW_REGISTRATION: "true"
+      ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_SOCIAL_LOGIN: "false"
+      ALLOW_SOCIAL_REGISTRATION: "false"
+      LIBRECHAT_LLM_BASE_URL: ${OPEN_WEBUI_LLM_BASE_URL:-http://llama-server:8080/v1}
+      LIBRECHAT_LLM_API_KEY: ${OPEN_WEBUI_LLM_API_KEY:-local}
+    volumes:
+      - ./extensions/services/librechat/librechat.yaml:/app/librechat.yaml:ro
+      - librechat-data:/app/data
+      - librechat-uploads:/app/uploads
+      - librechat-images:/app/client/public/images
+      - librechat-logs:/app/logs
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${LIBRECHAT_PORT:-3080}:3080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  librechat-mongodb:
+    image: docker.io/library/mongo:8.0.20
+    container_name: ods-librechat-mongodb
+    restart: unless-stopped
+    command: ["mongod", "--noauth", "--bind_ip_all"]
+    volumes:
+      - librechat-mongo:/data/db
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  librechat-meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.35.1
+    container_name: ods-librechat-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_HOST: http://librechat-meilisearch:7700
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: ${LIBRECHAT_MEILI_KEY:?LIBRECHAT_MEILI_KEY must be set in .env}
+    volumes:
+      - librechat-meili:/meili_data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  librechat-data:
+  librechat-uploads:
+  librechat-images:
+  librechat-logs:
+  librechat-mongo:
+  librechat-meili:

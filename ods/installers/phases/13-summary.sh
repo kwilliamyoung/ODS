@@ -96,7 +96,10 @@ if $DRY_RUN; then
     echo ""
 else
     _summary_chat_url=""
-    [[ "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || _summary_chat_url="http://localhost:${SERVICE_PORTS[open-webui]:-3000}"
+    if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
+        _summary_chat_url="http://localhost:${SERVICE_PORTS[librechat]:-3080}"
+    fi
+    [[ -n "$_summary_chat_url" || "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || _summary_chat_url="http://localhost:${SERVICE_PORTS[open-webui]:-3000}"
     if [[ -z "$_summary_chat_url" && "${ENABLE_PIXEL_RUNTIME:-false}" == true ]]; then
         _summary_chat_url="http://localhost:${SERVICE_PORTS[dashboard]:-3001}/pixel"
     fi
@@ -516,6 +519,7 @@ fi
 echo -e "${GRN}──────────────────────────────────────────────────────────────────────────────${NC}"
 echo ""
 echo -e "  ${BGRN}Dashboard${NC}    ${WHT}http://localhost:${DASHBOARD_PORT}${NC}"
+[[ "${ENABLE_LIBRECHAT:-false}" != "true" ]] || echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${SERVICE_PORTS[librechat]:-3080}${NC}"
 [[ "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${WEBUI_PORT}${NC}"
 [[ "${ENABLE_PIXEL_RUNTIME:-false}" == "true" ]] && \
 echo -e "  ${BGRN}Portal${NC}       ${WHT}http://localhost:${DASHBOARD_PORT}/pixel${NC}  ${AMB}(core agent)${NC}"

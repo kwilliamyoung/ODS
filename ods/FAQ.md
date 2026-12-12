@@ -19,7 +19,7 @@ ODS installs a local AI stack on your own hardware:
 - the ODS Dashboard (http://localhost:3001), with the Portal chat agent on
   qualified Linux/WSL2 hosts and native macOS, and the Models page for downloading and switching
   models;
-- Open WebUI (http://localhost:3000) as the chat UI on hosts without Portal.
+- LibreChat (http://localhost:3080) as the chat UI. The full stack does not install Open WebUI.
 
 The installer selects the **full stack** (~16GB) and does not ask. That includes
 voice (Whisper speech-to-text through Speaches, Kokoro text-to-speech), n8n

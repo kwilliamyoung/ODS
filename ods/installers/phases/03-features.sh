@@ -179,7 +179,7 @@ if ods_should_default_portal_chat \
 fi
 
 if [[ "${ENABLE_OPEN_WEBUI:-true}" != true && "${ODS_GATEWAY_ONLY:-false}" != true &&
-      "$ENABLE_PIXEL_RUNTIME" != true ]]; then
+      "$ENABLE_PIXEL_RUNTIME" != true && "${ENABLE_LIBRECHAT:-false}" != true ]]; then
     ai_bad "Portal is required when Open WebUI is disabled on an ordinary install."
     return 1 2>/dev/null || exit 1
 fi
@@ -565,6 +565,7 @@ if ! $DRY_RUN; then
     _sync_extension_compose "${ENABLE_VOICE:-}"      whisper    "Whisper (STT)" "voice not enabled" || return 1
     _sync_extension_compose "${ENABLE_VOICE:-}"      tts        "Kokoro (TTS)"  "voice not enabled" || return 1
     _sync_extension_compose "${ENABLE_WORKFLOWS:-}"  n8n        "n8n"           "workflows not enabled" || return 1
+    _sync_extension_compose "${ENABLE_LIBRECHAT:-}"  librechat  "LibreChat"     "LibreChat not selected" || return 1
     # RAG = qdrant (vector store) + embeddings (TEI). Both default from
     # ENABLE_RAG, then host-specific guards above may disable the concrete
     # service when an upstream image cannot run on this machine.
