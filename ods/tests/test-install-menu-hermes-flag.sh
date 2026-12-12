@@ -76,11 +76,12 @@ expect_chat() {
         fail=$((fail + 1))
     fi
 }
-expect_chat 'a new full stack installs LibreChat and not Open WebUI' 'false true' false false true false false
+expect_chat 'a new full stack installs LibreChat and keeps Open WebUI' 'true true' false false true false false
 expect_chat 'a rerun keeps Open WebUI and does not add LibreChat' 'true false' true false true false false
 expect_chat 'a rerun keeps a Portal-only install' 'false false' true false false false false
-expect_chat '--with-webui on a new install keeps Open WebUI and adds LibreChat' 'true true' false true true false false
-expect_chat '--no-librechat on a new install leaves LibreChat off' 'false false' false false true true false
+expect_chat '--with-webui on a new install keeps Open WebUI and LibreChat' 'true true' false true true false false
+expect_chat '--no-webui on a new install stays off while LibreChat stays on' 'false true' false true false false false
+expect_chat '--no-librechat on a new install leaves LibreChat off and keeps Open WebUI' 'true false' false false true true false
 
 # The legacy OpenClaw extension was removed; no preset may select it.
 if grep -q 'OPENCLAW' <<<"$menu_source"; then

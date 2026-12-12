@@ -781,21 +781,14 @@ show_install_menu() {
             ENABLE_PERPLEXICA=true
             ENABLE_PRIVACY_SHIELD=true
             ENABLE_LANGFUSE=true
-            # A new install uses LibreChat and leaves Open WebUI off.
-            # --with-webui / --no-webui and --with-librechat / --no-librechat
-            # win. A rerun keeps the chat UI already installed.
+            # LibreChat defaults on for a new install. --with-librechat and
+            # --no-librechat win. This does not change the Open WebUI choice:
+            # --with-webui, --no-webui, and a rerun's saved selection stay as they are.
             if [[ "${ODS_EXISTING_INSTALL:-false}" != true ]]; then
                 [[ "${LIBRECHAT_EXPLICIT:-false}" == true ]] || ENABLE_LIBRECHAT=true
-                [[ "${WEBUI_EXPLICIT:-false}" == true ]] || ENABLE_OPEN_WEBUI=false
             fi
-            if [[ "${ODS_EXISTING_INSTALL:-false}" == true && "${WEBUI_EXPLICIT:-false}" != true && "${LIBRECHAT_EXPLICIT:-false}" != true ]]; then
-                log "Chat UI: keeping the installed selection"
-            elif [[ "${ENABLE_LIBRECHAT:-false}" == true && "${ENABLE_OPEN_WEBUI:-true}" == true ]]; then
-                log "Chat UI: LibreChat and Open WebUI"
-            elif [[ "${ENABLE_LIBRECHAT:-false}" == true ]]; then
-                log "Chat UI: LibreChat (--with-webui still installs Open WebUI)"
-            elif [[ "${ENABLE_OPEN_WEBUI:-true}" == true ]]; then
-                log "Chat UI: Open WebUI"
+            if [[ "${ENABLE_LIBRECHAT:-false}" == true ]]; then
+                log "LibreChat selected (Open WebUI follows its own install option)"
             fi
 
             # Disable image generation on low-tier systems (insufficient RAM/VRAM)

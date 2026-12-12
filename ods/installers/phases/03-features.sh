@@ -179,7 +179,7 @@ if ods_should_default_portal_chat \
 fi
 
 if [[ "${ENABLE_OPEN_WEBUI:-true}" != true && "${ODS_GATEWAY_ONLY:-false}" != true &&
-      "$ENABLE_PIXEL_RUNTIME" != true && "${ENABLE_LIBRECHAT:-false}" != true ]]; then
+      "$ENABLE_PIXEL_RUNTIME" != true ]]; then
     ai_bad "Portal is required when Open WebUI is disabled on an ordinary install."
     return 1 2>/dev/null || exit 1
 fi

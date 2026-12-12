@@ -161,15 +161,15 @@ ODS_EXISTING_INSTALL=false
 [[ -f "$INSTALL_DIR/.env" ]] && ODS_EXISTING_INSTALL=true
 ODS_GATEWAY_ONLY=false
 ENABLE_OPEN_WEBUI=true
-ENABLE_LIBRECHAT=false
+# LibreChat is optional and on for a new install. An older install has no
+# LibreChat key, so a rerun leaves it off unless the owner saved a choice.
+ENABLE_LIBRECHAT=true
 WEBUI_EXPLICIT=false
 LIBRECHAT_EXPLICIT=false
-# An older install has no LibreChat key. Leave it off so a rerun does not
-# add a chat UI the owner did not select. A saved true/false is kept.
 if $ODS_EXISTING_INSTALL; then
     case "$(external_llm_env_value "$INSTALL_DIR/.env" ENABLE_LIBRECHAT || true)" in
         true) ENABLE_LIBRECHAT=true ;;
-        false) ENABLE_LIBRECHAT=false ;;
+        *) ENABLE_LIBRECHAT=false ;;
     esac
 fi
 if $ODS_EXISTING_INSTALL &&
@@ -313,8 +313,8 @@ Options:
     --gateway-only    API-first install using a verified external model; skip Open WebUI
                       and ODS-managed llama-server (requires --external-llm-url)
     --with-webui      Keep or restore Open WebUI
-    --no-webui        Skip Open WebUI (a fresh install then needs --pixel or --with-librechat)
-    --with-librechat  Install LibreChat as a chat UI
+    --no-webui        Use Portal as the only chat UI (requires --pixel on a fresh ordinary install)
+    --with-librechat  Install LibreChat (the default on a new install)
     --no-librechat    Do not install LibreChat
     --no-gateway-only Return a gateway install to the ordinary UI selection
     --external-llm-key-file PATH
@@ -506,18 +506,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 if ! $ODS_GATEWAY_ONLY && [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
-   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]] &&
-   [[ "$ENABLE_LIBRECHAT" != true ]]; then
-    echo "--no-webui on a fresh ordinary install requires --pixel or --with-librechat so a chat UI is still installed" >&2
+   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]]; then
+    echo "--no-webui on a fresh ordinary install requires --pixel so Portal supplies chat" >&2
     exit 1
 fi
-# LibreChat can supply chat for voice and RAG. The LAN proxy still routes to
-# Open WebUI, so that combination stays refused.
-if [[ "$ENABLE_OPEN_WEBUI" != true && "$ENABLE_ODS_PROXY" == true ]]; then
-    echo "Voice, RAG documents, and ODS proxy currently require Open WebUI; use --with-webui or leave those services off" >&2
-    exit 1
-fi
-if [[ "$ENABLE_OPEN_WEBUI" != true && "$ENABLE_LIBRECHAT" != true ]] &&
+if [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
    { [[ "$ENABLE_VOICE" == true ]] || [[ "$ENABLE_RAG" == true ]] ||
      [[ "$ENABLE_ODS_PROXY" == true ]]; }; then
     # The Extensions Library adds voice and RAG documents without Open WebUI
