@@ -163,6 +163,15 @@ ODS_GATEWAY_ONLY=false
 ENABLE_OPEN_WEBUI=true
 ENABLE_LIBRECHAT=false
 WEBUI_EXPLICIT=false
+LIBRECHAT_EXPLICIT=false
+# An older install has no LibreChat key. Leave it off so a rerun does not
+# add a chat UI the owner did not select. A saved true/false is kept.
+if $ODS_EXISTING_INSTALL; then
+    case "$(external_llm_env_value "$INSTALL_DIR/.env" ENABLE_LIBRECHAT || true)" in
+        true) ENABLE_LIBRECHAT=true ;;
+        false) ENABLE_LIBRECHAT=false ;;
+    esac
+fi
 if $ODS_EXISTING_INSTALL &&
    [[ "$(external_llm_env_value "$INSTALL_DIR/.env" ODS_GATEWAY_ONLY || true)" == true ]]; then
     ODS_GATEWAY_ONLY=true
@@ -304,7 +313,9 @@ Options:
     --gateway-only    API-first install using a verified external model; skip Open WebUI
                       and ODS-managed llama-server (requires --external-llm-url)
     --with-webui      Keep or restore Open WebUI
-    --no-webui        Use Portal as the only chat UI (requires --pixel on a fresh ordinary install)
+    --no-webui        Skip Open WebUI (a fresh install then needs --pixel or --with-librechat)
+    --with-librechat  Install LibreChat as a chat UI
+    --no-librechat    Do not install LibreChat
     --no-gateway-only Return a gateway install to the ordinary UI selection
     --external-llm-key-file PATH
                       Owner-only API key file for an authenticated external model
@@ -433,6 +444,8 @@ while [[ $# -gt 0 ]]; do
         --gateway-only) ODS_GATEWAY_ONLY=true; ENABLE_OPEN_WEBUI=false; WEBUI_EXPLICIT=true; ODS_MODE=local; ODS_MODE_EXPLICIT=true; shift ;;
         --with-webui) ENABLE_OPEN_WEBUI=true; WEBUI_EXPLICIT=true; shift ;;
         --no-webui) ENABLE_OPEN_WEBUI=false; WEBUI_EXPLICIT=true; shift ;;
+        --with-librechat) ENABLE_LIBRECHAT=true; LIBRECHAT_EXPLICIT=true; shift ;;
+        --no-librechat) ENABLE_LIBRECHAT=false; LIBRECHAT_EXPLICIT=true; shift ;;
         --no-gateway-only) ODS_GATEWAY_ONLY=false; ENABLE_OPEN_WEBUI=true; WEBUI_EXPLICIT=true; shift ;;
         --external-llm-key-file) EXTERNAL_LLM_API_KEY_FILE="$2"; EXTERNAL_LLM_API_KEY_DISABLE=false; shift 2 ;;
         --external-llm-key-env)
@@ -481,7 +494,7 @@ while [[ $# -gt 0 ]]; do
         # nothing serves it, and a phone clicking the invite gets
         # "site can't be reached." Operators who don't want the LAN-facing
         # surface can set ENABLE_ODS_PROXY=false in .env after install.
-        --all) ENABLE_VOICE=true; ENABLE_WORKFLOWS=true; ENABLE_RAG=true; ENABLE_RECOMMENDED=true; ENABLE_HERMES=true; ENABLE_OPENCODE=true; ENABLE_DEVTOOLS=true; ENABLE_COMFYUI=true; ENABLE_APE=true; ENABLE_PERPLEXICA=true; ENABLE_PRIVACY_SHIELD=true; ENABLE_LANGFUSE=true; ENABLE_ODS_PROXY=true; ENABLE_OPEN_WEBUI=true; WEBUI_EXPLICIT=true; shift ;;
+        --all) ENABLE_VOICE=true; ENABLE_WORKFLOWS=true; ENABLE_RAG=true; ENABLE_RECOMMENDED=true; ENABLE_HERMES=true; ENABLE_OPENCODE=true; ENABLE_DEVTOOLS=true; ENABLE_COMFYUI=true; ENABLE_APE=true; ENABLE_PERPLEXICA=true; ENABLE_PRIVACY_SHIELD=true; ENABLE_LANGFUSE=true; ENABLE_ODS_PROXY=true; ENABLE_OPEN_WEBUI=true; WEBUI_EXPLICIT=true; ENABLE_LIBRECHAT=true; LIBRECHAT_EXPLICIT=true; shift ;;
         --non-interactive) INTERACTIVE=false; shift ;;
         --offline) OFFLINE_MODE=true; shift ;;
         --lan) BIND_ADDRESS="0.0.0.0"; BIND_ADDRESS_EXPLICIT=true; shift ;;
@@ -493,11 +506,18 @@ while [[ $# -gt 0 ]]; do
 done
 
 if ! $ODS_GATEWAY_ONLY && [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
-   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]]; then
-    echo "--no-webui on a fresh ordinary install requires --pixel so Portal supplies chat" >&2
+   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]] &&
+   [[ "$ENABLE_LIBRECHAT" != true ]]; then
+    echo "--no-webui on a fresh ordinary install requires --pixel or --with-librechat so a chat UI is still installed" >&2
     exit 1
 fi
-if [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
+# LibreChat can supply chat for voice and RAG. The LAN proxy still routes to
+# Open WebUI, so that combination stays refused.
+if [[ "$ENABLE_OPEN_WEBUI" != true && "$ENABLE_ODS_PROXY" == true ]]; then
+    echo "Voice, RAG documents, and ODS proxy currently require Open WebUI; use --with-webui or leave those services off" >&2
+    exit 1
+fi
+if [[ "$ENABLE_OPEN_WEBUI" != true && "$ENABLE_LIBRECHAT" != true ]] &&
    { [[ "$ENABLE_VOICE" == true ]] || [[ "$ENABLE_RAG" == true ]] ||
      [[ "$ENABLE_ODS_PROXY" == true ]]; }; then
     # The Extensions Library adds voice and RAG documents without Open WebUI

@@ -781,11 +781,22 @@ show_install_menu() {
             ENABLE_PERPLEXICA=true
             ENABLE_PRIVACY_SHIELD=true
             ENABLE_LANGFUSE=true
-            # LibreChat is the chat UI. Open WebUI stays off unless the
-            # command line asked for it (--with-webui).
-            ENABLE_LIBRECHAT=true
-            [[ "${WEBUI_EXPLICIT:-false}" == true ]] || ENABLE_OPEN_WEBUI=false
-            log "Chat UI: LibreChat (Open WebUI is not installed)"
+            # A new install uses LibreChat and leaves Open WebUI off.
+            # --with-webui / --no-webui and --with-librechat / --no-librechat
+            # win. A rerun keeps the chat UI already installed.
+            if [[ "${ODS_EXISTING_INSTALL:-false}" != true ]]; then
+                [[ "${LIBRECHAT_EXPLICIT:-false}" == true ]] || ENABLE_LIBRECHAT=true
+                [[ "${WEBUI_EXPLICIT:-false}" == true ]] || ENABLE_OPEN_WEBUI=false
+            fi
+            if [[ "${ODS_EXISTING_INSTALL:-false}" == true && "${WEBUI_EXPLICIT:-false}" != true && "${LIBRECHAT_EXPLICIT:-false}" != true ]]; then
+                log "Chat UI: keeping the installed selection"
+            elif [[ "${ENABLE_LIBRECHAT:-false}" == true && "${ENABLE_OPEN_WEBUI:-true}" == true ]]; then
+                log "Chat UI: LibreChat and Open WebUI"
+            elif [[ "${ENABLE_LIBRECHAT:-false}" == true ]]; then
+                log "Chat UI: LibreChat (--with-webui still installs Open WebUI)"
+            elif [[ "${ENABLE_OPEN_WEBUI:-true}" == true ]]; then
+                log "Chat UI: Open WebUI"
+            fi
 
             # Disable image generation on low-tier systems (insufficient RAM/VRAM)
             # ComfyUI requires shm_size 8GB + 24GB memory limit

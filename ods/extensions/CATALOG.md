@@ -9,7 +9,7 @@ For adding or authoring extensions, see [EXTENSIONS.md](../docs/development/EXTE
 | Service ID      | Name                     | Category    | Default port | GPU backends   | Description |
 |-----------------|--------------------------|------------|-------------|----------------|-------------|
 | llama-server    | llama-server (LLM)       | core       | 8080        | amd, nvidia    | Main OpenAI-compatible LLM inference API. Linux Docker host exposure defaults to `OLLAMA_PORT=11434`; native macOS/Windows paths use host `8080`. |
-| open-webui      | Open WebUI (Chat)        | core       | 3000        | amd, nvidia    | Optional chat UI. The full stack does not install it. |
+| open-webui      | Open WebUI (Chat)        | core       | 3000        | amd, nvidia    | Chat UI. A new install leaves it off; `--with-webui` and existing installs keep it. |
 | librechat       | LibreChat                | optional   | 3080        | all            | Chat UI for the full stack; talks to llama-server or LiteLLM. |
 | dashboard       | Dashboard (Control Center) | core     | 3001        | amd, nvidia    | Operator control center, model management, service health, and setup UI. |
 | dashboard-api   | Dashboard API            | core       | 3002        | amd, nvidia    | FastAPI backend for dashboard, host-agent integration, setup, models, and health. |

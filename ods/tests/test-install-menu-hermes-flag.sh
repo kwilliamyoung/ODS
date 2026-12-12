@@ -50,24 +50,37 @@ expect 'A rerun enables Hermes when it was off' '' false false true HERMES true
 expect 'A rerun keeps Hermes on' '' false true true HERMES true
 expect 'Keep-current is no longer a choice; Hermes is enabled' 4 false false true HERMES true
 
-chat="$(
+chat_selection() {
+    local existing="$1" webui_explicit="$2" webui="$3" libre_explicit="$4" libre="$5"
     ai() { :; }; ai_warn() { :; }; warn() { :; }; log() { :; }; signal() { :; }
     BGRN='' AMB='' NC=''
     eval "$menu_source"
     TIER=3
-    WEBUI_EXPLICIT=false
-    ENABLE_OPEN_WEBUI=true
-    ENABLE_LIBRECHAT=false
+    ODS_EXISTING_INSTALL="$existing"
+    WEBUI_EXPLICIT="$webui_explicit"
+    ENABLE_OPEN_WEBUI="$webui"
+    LIBRECHAT_EXPLICIT="$libre_explicit"
+    ENABLE_LIBRECHAT="$libre"
     show_install_menu >/dev/null
     printf '%s %s' "$ENABLE_OPEN_WEBUI" "$ENABLE_LIBRECHAT"
-)"
-if [[ "$chat" == "false true" ]]; then
-    echo "PASS: full stack installs LibreChat and not Open WebUI"
-    pass=$((pass + 1))
-else
-    echo "FAIL: full stack chat selection was '$chat', expected 'false true'"
-    fail=$((fail + 1))
-fi
+}
+expect_chat() {
+    local label="$1" want="$2" got
+    shift 2
+    got="$(chat_selection "$@")"
+    if [[ "$got" == "$want" ]]; then
+        echo "PASS: $label"
+        pass=$((pass + 1))
+    else
+        echo "FAIL: $label (got '$got', expected '$want')"
+        fail=$((fail + 1))
+    fi
+}
+expect_chat 'a new full stack installs LibreChat and not Open WebUI' 'false true' false false true false false
+expect_chat 'a rerun keeps Open WebUI and does not add LibreChat' 'true false' true false true false false
+expect_chat 'a rerun keeps a Portal-only install' 'false false' true false false false false
+expect_chat '--with-webui on a new install keeps Open WebUI and adds LibreChat' 'true true' false true true false false
+expect_chat '--no-librechat on a new install leaves LibreChat off' 'false false' false false true true false
 
 # The legacy OpenClaw extension was removed; no preset may select it.
 if grep -q 'OPENCLAW' <<<"$menu_source"; then
