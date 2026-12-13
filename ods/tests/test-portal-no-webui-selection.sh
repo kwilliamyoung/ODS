@@ -8,13 +8,13 @@ trap 'rm -rf -- "$fixture/existing" "$fixture/fakebin"; rm -f -- "$fixture/outpu
 
 if env -u ODS_GATEWAY_ONLY -u ENABLE_OPEN_WEBUI \
     INSTALL_DIR="$fixture/install" LOG_FILE="$fixture/log" \
-    "$ROOT/install-core.sh" --no-webui --no-pixel --non-interactive --skip-docker \
+    "$ROOT/install-core.sh" --no-webui --no-pixel --no-librechat --non-interactive --skip-docker \
     >"$fixture/output" 2>&1; then
     echo 'FAIL: fresh ordinary install accepted no chat UI' >&2
     exit 1
 fi
-grep -q 'requires --pixel' "$fixture/output" || {
-    echo 'FAIL: missing Portal error was unclear' >&2; exit 1;
+grep -q 'needs LibreChat or --pixel' "$fixture/output" || {
+    echo 'FAIL: missing chat UI error was unclear' >&2; exit 1;
 }
 [[ ! -e "$fixture/install" && ! -e "$fixture/log" ]] || {
     echo 'FAIL: missing Portal path changed installation state' >&2; exit 1;

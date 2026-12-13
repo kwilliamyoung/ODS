@@ -313,7 +313,7 @@ Options:
     --gateway-only    API-first install using a verified external model; skip Open WebUI
                       and ODS-managed llama-server (requires --external-llm-url)
     --with-webui      Keep or restore Open WebUI
-    --no-webui        Use Portal as the only chat UI (requires --pixel on a fresh ordinary install)
+    --no-webui        Do not install Open WebUI. A fresh ordinary install needs LibreChat or --pixel so a chat UI remains
     --with-librechat  Install LibreChat (the default on a new install)
     --no-librechat    Do not install LibreChat
     --no-gateway-only Return a gateway install to the ordinary UI selection
@@ -506,8 +506,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 if ! $ODS_GATEWAY_ONLY && [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
-   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]]; then
-    echo "--no-webui on a fresh ordinary install requires --pixel so Portal supplies chat" >&2
+   ! $ODS_EXISTING_INSTALL && [[ "$ENABLE_PIXEL" != true ]] &&
+   [[ "$ENABLE_LIBRECHAT" != true ]]; then
+    echo "--no-webui on a fresh ordinary install needs LibreChat or --pixel so a chat UI remains" >&2
     exit 1
 fi
 if [[ "$ENABLE_OPEN_WEBUI" != true ]] &&
