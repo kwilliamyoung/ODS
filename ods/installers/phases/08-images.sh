@@ -121,7 +121,7 @@ fi
 [[ "$GPU_BACKEND" == "amd" && "${ENABLE_COMFYUI:-false}" == "true" ]] && PULL_LIST+=("ignatberesnev/comfyui-gfx1151:v0.2@sha256:a38260b56a94fdf5aa9f951a96a73ef1987b70ebcbd4757447708a756a67abc0|COMFYUI — image generation engine (gfx1151)")
 [[ "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || PULL_LIST+=("ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f|OPEN WEBUI — interface module")
 if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
-    PULL_LIST+=("registry.librechat.ai/librechat-ai/librechat-dev:latest|LIBRECHAT — chat")
+    PULL_LIST+=("ghcr.io/librechat-ai/librechat:v0.8.9@sha256:51550d041e298f0740d98743a3ffdeac9be4cf6dcb1bcd938e6db8779c420fc4|LIBRECHAT — chat")
     PULL_LIST+=("docker.io/library/mongo:8.0.20|LIBRECHAT — database")
     PULL_LIST+=("docker.io/getmeili/meilisearch:v1.35.1|LIBRECHAT — search")
 fi

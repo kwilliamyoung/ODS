@@ -1,8 +1,9 @@
 # LibreChat is the chat UI. Open WebUI is not started by the full stack.
-# The published LibreChat image is used until the FamilyAI fork publishes one.
+# The numbered release is pinned here. The dev tag is a nightly build, and
+# registry.librechat.ai only redirects to ghcr.io, which Docker does not follow.
 services:
   librechat:
-    image: registry.librechat.ai/librechat-ai/librechat-dev:latest
+    image: ghcr.io/librechat-ai/librechat:v0.8.9@sha256:51550d041e298f0740d98743a3ffdeac9be4cf6dcb1bcd938e6db8779c420fc4
     container_name: ods-librechat
     restart: unless-stopped
     security_opt:
