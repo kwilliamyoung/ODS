@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# LibreChat account seeding is wired into the installer and the history
+# agent stays limited to United States history.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+yaml="$ROOT/extensions/services/librechat/librechat.yaml"
+compose="$ROOT/extensions/services/librechat/compose.yaml"
+phase="$ROOT/installers/phases/13-summary.sh"
+seed="$ROOT/extensions/services/librechat/seed-accounts.py"
+
+grep -q 'create: false' "$yaml"
+grep -q 'familyai-ods-agent' "$yaml"
+grep -q 'familyai-usa-history-agent' "$yaml"
+grep -q 'MIN_PASSWORD_LENGTH: "5"' "$compose"
+grep -q 'seed-accounts.py' "$phase"
+python3 "$seed" --self-check
+echo "librechat accounts ok"

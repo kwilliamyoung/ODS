@@ -496,6 +496,17 @@ print("ok" if values.get("setupComplete") and has_model and prefs.get("defaultCh
 fi
 
 
+if ! $DRY_RUN && [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
+    _librechat_port="${SERVICE_PORTS[librechat]:-3080}"
+    _llama_port="${OLLAMA_PORT:-11434}"
+    python3 "$SCRIPT_DIR/extensions/services/librechat/seed-accounts.py" \
+        --base-url "http://127.0.0.1:${_librechat_port}" \
+        --yaml "$INSTALL_DIR/extensions/services/librechat/librechat.yaml" \
+        --models-url "http://127.0.0.1:${_llama_port}/v1/models" \
+        || return 1
+    unset _librechat_port _llama_port
+fi
+
 echo ""
 if $DRY_RUN; then
     signal "Plan simulated. No installation changes were made."
@@ -519,7 +530,11 @@ fi
 echo -e "${GRN}──────────────────────────────────────────────────────────────────────────────${NC}"
 echo ""
 echo -e "  ${BGRN}Dashboard${NC}    ${WHT}http://localhost:${DASHBOARD_PORT}${NC}"
-[[ "${ENABLE_LIBRECHAT:-false}" != "true" ]] || echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${SERVICE_PORTS[librechat]:-3080}${NC}"
+if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
+    echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${SERVICE_PORTS[librechat]:-3080}${NC}"
+    echo -e "  ${BGRN}Admin${NC}        ${WHT}admin@familyai.local${NC}  /  admin"
+    echo -e "  ${BGRN}Child${NC}        ${WHT}child@familyai.local${NC}  /  child   ${DIM}(USA History only)${NC}"
+fi
 [[ "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${WEBUI_PORT}${NC}"
 [[ "${ENABLE_PIXEL_RUNTIME:-false}" == "true" ]] && \
 echo -e "  ${BGRN}Portal${NC}       ${WHT}http://localhost:${DASHBOARD_PORT}/pixel${NC}  ${AMB}(core agent)${NC}"

@@ -1,8 +1,18 @@
 # LibreChat talks to the ODS model server (llama-server, or LiteLLM when
 # the installer points OPEN_WEBUI_LLM_BASE_URL at the gateway). Values are
 # filled from the container environment.
+#
+# The picker lists agents only. The installer replaces the two agent ids
+# after it creates the accounts. A child account cannot create its own agent.
 version: 1.2.8
 cache: true
+interface:
+  modelSelect: false
+  agents:
+    use: true
+    create: false
+    share: false
+    public: false
 endpoints:
   custom:
     - name: "ODS"
@@ -14,3 +24,21 @@ endpoints:
         fetch: true
       titleConvo: true
       modelDisplayLabel: "ODS"
+# familyai-accounts:start
+modelSpecs:
+  enforce: true
+  prioritize: true
+  list:
+    - name: "ods"
+      label: "ODS"
+      description: "The default ODS agent."
+      preset:
+        endpoint: "agents"
+        agent_id: "familyai-ods-agent"
+    - name: "usa-history"
+      label: "USA History"
+      description: "United States history only."
+      preset:
+        endpoint: "agents"
+        agent_id: "familyai-usa-history-agent"
+# familyai-accounts:end

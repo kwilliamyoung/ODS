@@ -25,8 +25,12 @@ services:
       CREDS_IV: ${LIBRECHAT_CREDS_IV:?LIBRECHAT_CREDS_IV must be set in .env}
       ALLOW_REGISTRATION: "true"
       ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_UNVERIFIED_EMAIL_LOGIN: "true"
       ALLOW_SOCIAL_LOGIN: "false"
       ALLOW_SOCIAL_REGISTRATION: "false"
+      # The preset account passwords are five characters.
+      MIN_PASSWORD_LENGTH: "5"
+      CONFIG_PATH: /app/librechat.yaml
       LIBRECHAT_LLM_BASE_URL: ${OPEN_WEBUI_LLM_BASE_URL:-http://llama-server:8080/v1}
       LIBRECHAT_LLM_API_KEY: ${OPEN_WEBUI_LLM_API_KEY:-local}
     volumes:
