@@ -499,13 +499,25 @@ fi
 if ! $DRY_RUN && [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
     _librechat_port="${SERVICE_PORTS[librechat]:-3080}"
     _llama_port="${OLLAMA_PORT:-11434}"
+    # LibreChat asks the gateway for model names. The llama-server filename is
+    # not in that list, so the agent has to use a gateway name such as ods/current.
+    _llm_base="$(sed -n 's/^OPEN_WEBUI_LLM_BASE_URL=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1 | tr -d '"\r' || true)"
+    _models_key=""
+    if [[ "$_llm_base" == *litellm* ]]; then
+        _litellm_port="$(sed -n 's/^LITELLM_PORT=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1 | tr -d '"\r' || true)"
+        _models_url="http://127.0.0.1:${_litellm_port:-4000}/v1/models"
+        _models_key="$(sed -n 's/^LITELLM_KEY=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1 | tr -d '"\r' || true)"
+    else
+        _models_url="http://127.0.0.1:${_llama_port}/v1/models"
+    fi
     python3 "$SCRIPT_DIR/extensions/services/librechat/seed-accounts.py" \
         --base-url "http://127.0.0.1:${_librechat_port}" \
         --yaml "$INSTALL_DIR/extensions/services/librechat/librechat.yaml" \
-        --models-url "http://127.0.0.1:${_llama_port}/v1/models" \
+        --models-url "$_models_url" \
+        --models-key "$_models_key" \
         --docker-cmd "${DOCKER_CMD:-docker}" \
         || return 1
-    unset _librechat_port _llama_port
+    unset _librechat_port _llama_port _llm_base _models_key _litellm_port _models_url
 fi
 
 echo ""

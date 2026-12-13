@@ -69,7 +69,7 @@ def run_docker(args, input_text=None):
     return last
 
 
-def request_json(method, url, payload=None, token=None, timeout=60):
+def request_json(method, url, payload=None, token=None, api_key=None, timeout=60):
     data = None
     headers = {
         "Accept": "application/json",
@@ -83,6 +83,8 @@ def request_json(method, url, payload=None, token=None, timeout=60):
         headers["Content-Type"] = "application/json"
     if token:
         headers["Authorization"] = "Bearer " + token
+    elif api_key:
+        headers["Authorization"] = "Bearer " + api_key
     origin = url.split("/api/", 1)[0]
     headers["Origin"] = origin
     headers["Referer"] = origin + "/"
@@ -206,19 +208,40 @@ if (!saved || !saved.permissions || !saved.permissions.AGENTS || saved.permissio
         raise SeedError(detail or "mongosh could not update the accounts")
 
 
-def model_id(models_url):
+# LibreChat checks the agent model against the names its ODS endpoint lists.
+# The gateway lists ods/current, local, and default. The GGUF filename from
+# llama-server is not one of those, so a chat with that filename is rejected.
+PREFERRED_MODELS = ("ods/current", "local", "default")
+
+
+def choose_model(payload):
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, list):
+        return PREFERRED_MODELS[0]
+    names = []
+    for item in data:
+        if isinstance(item, dict):
+            item = item.get("id")
+        if item and str(item) != "*":
+            names.append(str(item))
+    for name in PREFERRED_MODELS:
+        if name in names:
+            return name
+    if names:
+        return names[0]
+    return PREFERRED_MODELS[0]
+
+
+def model_id(models_url, api_key=""):
     try:
-        status, payload = request_json("GET", models_url, timeout=15)
+        status, payload = request_json(
+            "GET", models_url, api_key=api_key or None, timeout=15
+        )
     except (urllib.error.URLError, TimeoutError, OSError):
-        return "local"
+        return PREFERRED_MODELS[0]
     if status != 200 or not isinstance(payload, dict):
-        return "local"
-    data = payload.get("data")
-    if isinstance(data, list) and data:
-        first = data[0]
-        if isinstance(first, dict) and first.get("id"):
-            return str(first["id"])
-    return "local"
+        return PREFERRED_MODELS[0]
+    return choose_model(payload)
 
 
 def agent_rows(payload):
@@ -341,7 +364,23 @@ def strip_agent_lock(text):
     return "\n".join(kept)
 
 
-def seed(base, yaml_path, models_url):
+def set_agent_model(model):
+    script = """
+db.agents.updateMany(
+  { name: { $in: ["ODS", "USA History"] } },
+  { $set: { provider: "ODS", model: %s } }
+)
+""" % json.dumps(model)
+    completed = run_docker(
+        ["exec", "-i", "ods-librechat-mongodb", "mongosh", "--quiet", "LibreChat"],
+        input_text=script,
+    )
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "").strip()
+        raise SeedError(detail or "mongosh could not set the agent model")
+
+
+def seed(base, yaml_path, models_url, models_key=""):
     wait_ready(base)
     with open(yaml_path, encoding="utf-8") as handle:
         original = handle.read()
@@ -356,11 +395,14 @@ def seed(base, yaml_path, models_url):
     confirm_roles()
     token, _admin_id = login(base, ADMIN_EMAIL, ADMIN_PASSWORD)
     _child_token, child_id = login(base, CHILD_EMAIL, CHILD_PASSWORD)
-    model = model_id(models_url)
+    model = model_id(models_url, models_key)
     ods_id, _ods_mongo = create_agent(base, token, ODS_AGENT_NAME, model, None)
     history_id, history_mongo = create_agent(
         base, token, HISTORY_AGENT_NAME, model, HISTORY_INSTRUCTIONS
     )
+    # A repeat install keeps the agents created earlier. Point them at the
+    # name LibreChat will accept even when that first model id was a GGUF file.
+    set_agent_model(model)
     share_viewer(base, token, history_mongo, child_id)
     with open(yaml_path, encoding="utf-8") as handle:
         original = handle.read()
@@ -386,6 +428,11 @@ def self_check():
     updated = write_agent_ids(sample, "ods-real", "history-real")
     if 'agent_id: "ods-real"' not in updated or 'agent_id: "history-real"' not in updated:
         raise SeedError("agent id rewrite failed")
+    gateway = {"data": [{"id": "Qwen3.5-2B-Q4_K_M.gguf"}, {"id": "ods/current"}, {"id": "*"}]}
+    if choose_model(gateway) != "ods/current":
+        raise SeedError("the gateway model should be used instead of the GGUF filename")
+    if choose_model({"data": [{"id": "Qwen.gguf"}]}) != "Qwen.gguf":
+        raise SeedError("a direct llama model id should be kept")
     print("self-check ok")
 
 
@@ -394,6 +441,7 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:3080")
     parser.add_argument("--yaml")
     parser.add_argument("--models-url", default="http://127.0.0.1:11434/v1/models")
+    parser.add_argument("--models-key", default="")
     parser.add_argument("--docker-cmd", default="docker")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args()
@@ -405,7 +453,7 @@ def main():
             return
         if not args.yaml:
             raise SeedError("--yaml is required")
-        seed(args.base_url.rstrip("/"), args.yaml, args.models_url)
+        seed(args.base_url.rstrip("/"), args.yaml, args.models_url, args.models_key)
     except SeedError as exc:
         print("LibreChat account setup failed: %s" % exc, file=sys.stderr)
         sys.exit(1)
