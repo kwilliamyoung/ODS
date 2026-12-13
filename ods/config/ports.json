@@ -26,6 +26,12 @@
       "manifest_service": "librechat"
     },
     {
+      "env_var": "LIBRECHAT_ADMIN_PORT",
+      "external_default": 3090,
+      "service_id": "librechat-admin",
+      "internal_port": 3090
+    },
+    {
       "env_var": "SEARXNG_PORT",
       "external_default": 8888,
       "service_id": "searxng",

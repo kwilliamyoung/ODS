@@ -122,6 +122,8 @@ fi
 [[ "${ENABLE_OPEN_WEBUI:-true}" != "true" ]] || PULL_LIST+=("ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f|OPEN WEBUI — interface module")
 if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
     PULL_LIST+=("ghcr.io/librechat-ai/librechat:v0.8.9@sha256:51550d041e298f0740d98743a3ffdeac9be4cf6dcb1bcd938e6db8779c420fc4|LIBRECHAT — chat")
+    PULL_LIST+=("ghcr.io/librechat-ai/librechat-admin-panel:latest@sha256:82b854f1fac63543b93ec0c8e80bd51fd0b1ed9a5cf6aefbbab6fafd0be77367|LIBRECHAT — admin")
+    PULL_LIST+=("caddy:2.11.3-alpine@sha256:86deaf5e3d3408a6ccec08fbb79989783dd26e206ae10bcf78a801dc8c9ab794|LIBRECHAT — admin proxy")
     PULL_LIST+=("docker.io/library/mongo:8.0.20|LIBRECHAT — database")
     PULL_LIST+=("docker.io/getmeili/meilisearch:v1.35.1|LIBRECHAT — search")
 fi

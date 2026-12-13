@@ -545,6 +545,10 @@ echo ""
 echo -e "  ${BGRN}Dashboard${NC}    ${WHT}http://localhost:${DASHBOARD_PORT}${NC}"
 if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
     echo -e "  ${BGRN}Chat${NC}         ${WHT}http://localhost:${SERVICE_PORTS[librechat]:-3080}${NC}"
+    _librechat_admin_port="$(sed -n 's/^LIBRECHAT_ADMIN_PORT=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1 | tr -d '"\r' || true)"
+    [[ "$_librechat_admin_port" =~ ^[0-9]+$ ]] || _librechat_admin_port=3090
+    echo -e "  ${BGRN}Chat admin${NC}   ${WHT}http://localhost:${_librechat_admin_port}${NC}"
+    unset _librechat_admin_port
     echo -e "  ${BGRN}Admin${NC}        ${WHT}admin@familyai.local${NC}  /  admin"
     echo -e "  ${BGRN}Child${NC}        ${WHT}child@familyai.local${NC}  /  child   ${DIM}(USA History only)${NC}"
 fi
@@ -562,6 +566,12 @@ if [[ -n "$LOCAL_IP" ]]; then
     [[ -z "$_bind" ]] && _bind="127.0.0.1"
     if [[ "$_bind" == "0.0.0.0" ]]; then
         echo -e "  ${AMB}On your network:${NC}  ${WHT}http://${LOCAL_IP}:${DASHBOARD_REMOTE_PORT}${NC}"
+        if [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
+            _lan_admin_port="$(sed -n 's/^LIBRECHAT_ADMIN_PORT=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1 | tr -d '"\r' || true)"
+            [[ "$_lan_admin_port" =~ ^[0-9]+$ ]] || _lan_admin_port=3090
+            echo -e "  ${AMB}Chat admin:${NC}      ${WHT}http://${LOCAL_IP}:${_lan_admin_port}${NC}"
+            unset _lan_admin_port
+        fi
         echo -e "  ${DIM}Each browser signs in once: run 'ods dashboard-login' for a link${NC}"
     else
         echo -e "  ${AMB}LAN access:${NC}      ${DIM}Reinstall with --lan or set BIND_ADDRESS=0.0.0.0 in .env${NC}"

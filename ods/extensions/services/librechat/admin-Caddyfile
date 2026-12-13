@@ -1,0 +1,5 @@
+:3090 {
+	reverse_proxy librechat-admin:3000 {
+		header_down -Strict-Transport-Security
+	}
+}

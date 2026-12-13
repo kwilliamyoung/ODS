@@ -34,6 +34,7 @@ services:
       CONFIG_PATH: /app/librechat.yaml
       LIBRECHAT_LLM_BASE_URL: ${OPEN_WEBUI_LLM_BASE_URL:-http://llama-server:8080/v1}
       LIBRECHAT_LLM_API_KEY: ${OPEN_WEBUI_LLM_API_KEY:-local}
+      ADMIN_PANEL_URL: ${LIBRECHAT_ADMIN_URL:-http://localhost:3090}
     volumes:
       - ./extensions/services/librechat/librechat.yaml:/app/librechat.yaml:ro
       - librechat-data:/app/data
@@ -48,6 +49,52 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  librechat-admin:
+    # Pinned index digest of ghcr.io/librechat-ai/librechat-admin-panel:latest.
+    # registry.librechat.ai only redirects to ghcr.io, which Docker does not follow.
+    image: ghcr.io/librechat-ai/librechat-admin-panel:latest@sha256:82b854f1fac63543b93ec0c8e80bd51fd0b1ed9a5cf6aefbbab6fafd0be77367
+    container_name: ods-librechat-admin
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      librechat:
+        condition: service_started
+    environment:
+      PORT: "3000"
+      SESSION_SECRET: ${LIBRECHAT_ADMIN_SESSION_SECRET:-}
+      API_SERVER_URL: http://librechat:3080
+      VITE_API_BASE_URL: ${LIBRECHAT_PUBLIC_URL:-http://localhost:3080}
+      SESSION_COOKIE_SECURE: "false"
+      ADMIN_SSO_ENABLED: "false"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # The panel sends HSTS on every HTML page. On a shared HTTP address that
+  # would make the browser upgrade chat and the dashboard to HTTPS too.
+  librechat-admin-proxy:
+    image: caddy:2.11.3-alpine@sha256:86deaf5e3d3408a6ccec08fbb79989783dd26e206ae10bcf78a801dc8c9ab794
+    container_name: ods-librechat-admin-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      librechat-admin:
+        condition: service_started
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./extensions/services/librechat/admin-Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${LIBRECHAT_ADMIN_PORT:-3090}:3090"
     logging:
       driver: "json-file"
       options:
