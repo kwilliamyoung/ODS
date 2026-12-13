@@ -238,8 +238,8 @@ def find_agent(base, token, name):
     if status != 200:
         raise SeedError("Could not list agents: %s %s" % (status, payload))
     for row in agent_rows(payload):
-        if isinstance(row, dict) and row.get("name") == name and row.get("id"):
-            return str(row["id"])
+        if isinstance(row, dict) and row.get("name") == name and row.get("id") and row.get("_id"):
+            return str(row["id"]), str(row["_id"])
     return None
 
 
@@ -260,16 +260,18 @@ def create_agent(base, token, name, model, instructions):
     else:
         body["description"] = "The default ODS agent."
     status, payload = request_json("POST", base + "/api/agents", body, token=token)
-    agent = payload.get("id") if isinstance(payload, dict) else None
-    if status not in (200, 201) or not agent:
+    if status not in (200, 201):
         raise SeedError("Could not create %s: %s %s" % (name, status, payload))
-    return str(agent)
+    created = find_agent(base, token, name)
+    if not created:
+        raise SeedError("Could not create %s: %s %s" % (name, status, payload))
+    return created
 
 
-def share_viewer(base, token, agent_id, child_id):
+def share_viewer(base, token, mongo_id, child_id):
     status, payload = request_json(
         "PUT",
-        base + "/api/permissions/agent/" + agent_id,
+        base + "/api/permissions/agent/" + mongo_id,
         {
             "updated": [
                 {
@@ -355,9 +357,11 @@ def seed(base, yaml_path, models_url):
     token, _admin_id = login(base, ADMIN_EMAIL, ADMIN_PASSWORD)
     _child_token, child_id = login(base, CHILD_EMAIL, CHILD_PASSWORD)
     model = model_id(models_url)
-    ods_id = create_agent(base, token, ODS_AGENT_NAME, model, None)
-    history_id = create_agent(base, token, HISTORY_AGENT_NAME, model, HISTORY_INSTRUCTIONS)
-    share_viewer(base, token, history_id, child_id)
+    ods_id, _ods_mongo = create_agent(base, token, ODS_AGENT_NAME, model, None)
+    history_id, history_mongo = create_agent(
+        base, token, HISTORY_AGENT_NAME, model, HISTORY_INSTRUCTIONS
+    )
+    share_viewer(base, token, history_mongo, child_id)
     with open(yaml_path, encoding="utf-8") as handle:
         original = handle.read()
     updated = write_agent_ids(original, ods_id, history_id)
