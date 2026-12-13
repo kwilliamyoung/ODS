@@ -21,6 +21,9 @@ grep -q 'LIBRECHAT_ADMIN_PORT:-3090' "$compose"
 grep -q 'ADMIN_SSO_ENABLED: "false"' "$compose"
 grep -q 'header_down -Strict-Transport-Security' "$ROOT/extensions/services/librechat/admin-Caddyfile"
 grep -q 'LIBRECHAT_ADMIN_SESSION_SECRET' "$ROOT/installers/phases/06-directories.sh"
+grep -q 'ALLOW_ADMIN_USER_DELETE=${ALLOW_ADMIN_USER_DELETE:-true}' "$ROOT/installers/phases/06-directories.sh"
+grep -q 'ALLOW_ADMIN_USER_DELETE: ${ALLOW_ADMIN_USER_DELETE:-true}' "$compose"
+grep -q 'ADMIN_LOCAL_USERS: ${ADMIN_LOCAL_USERS:-true}' "$compose"
 if grep -q 'librechat-dev' "$compose" "$ROOT/installers/phases/08-images.sh"; then
   echo "the LibreChat dev image must not be pulled" >&2
   exit 1

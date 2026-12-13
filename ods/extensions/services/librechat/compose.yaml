@@ -25,6 +25,7 @@ services:
       CREDS_KEY: ${LIBRECHAT_CREDS_KEY:?LIBRECHAT_CREDS_KEY must be set in .env}
       CREDS_IV: ${LIBRECHAT_CREDS_IV:?LIBRECHAT_CREDS_IV must be set in .env}
       ALLOW_REGISTRATION: "true"
+      ALLOW_ADMIN_USER_DELETE: ${ALLOW_ADMIN_USER_DELETE:-true}
       ALLOW_EMAIL_LOGIN: "true"
       ALLOW_UNVERIFIED_EMAIL_LOGIN: "true"
       ALLOW_SOCIAL_LOGIN: "false"
@@ -37,6 +38,7 @@ services:
       ADMIN_PANEL_URL: ${LIBRECHAT_ADMIN_URL:-http://localhost:3090}
     volumes:
       - ./extensions/services/librechat/librechat.yaml:/app/librechat.yaml:ro
+      - ./extensions/services/librechat/admin-users.js:/app/api/server/routes/admin/users.js:ro
       - librechat-data:/app/data
       - librechat-uploads:/app/uploads
       - librechat-images:/app/client/public/images
@@ -73,6 +75,7 @@ services:
       VITE_API_BASE_URL: ${LIBRECHAT_PUBLIC_URL:-http://localhost:3080}
       SESSION_COOKIE_SECURE: "false"
       ADMIN_SSO_ENABLED: "false"
+      ADMIN_LOCAL_USERS: ${ADMIN_LOCAL_USERS:-true}
     logging:
       driver: "json-file"
       options:
