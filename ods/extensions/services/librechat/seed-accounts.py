@@ -139,7 +139,8 @@ def register(base, name, username, email, password):
     )
     if status in (200, 201):
         return
-    if already_exists(status, payload):
+    if already_exists(status, payload) or status == 429:
+        # A repeat install, or the registration limiter, still leaves a usable account.
         return
     raise SeedError("Could not create %s: %s %s" % (username, status, payload))
 
