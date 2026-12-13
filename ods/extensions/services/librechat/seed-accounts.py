@@ -174,6 +174,24 @@ db.users.updateOne(
   { username: "child" },
   { $set: { role: "USER", emailVerified: true } }
 )
+db.roles.updateOne(
+  { name: "ADMIN" },
+  { $set: {
+      "permissions.AGENTS.USE": true,
+      "permissions.AGENTS.CREATE": true,
+      "permissions.AGENTS.SHARE": true,
+      "permissions.AGENTS.SHARE_PUBLIC": true
+  }}
+)
+db.roles.updateOne(
+  { name: "USER" },
+  { $set: {
+      "permissions.AGENTS.USE": true,
+      "permissions.AGENTS.CREATE": false,
+      "permissions.AGENTS.SHARE": false,
+      "permissions.AGENTS.SHARE_PUBLIC": false
+  }}
+)
 """
     completed = run_docker(
         ["exec", "-i", "ods-librechat-mongodb", "mongosh", "--quiet", "LibreChat"],
@@ -310,6 +328,7 @@ def seed(base, yaml_path, models_url):
     register(base, "Admin", ADMIN_USERNAME, ADMIN_EMAIL, ADMIN_PASSWORD)
     register(base, "Child", CHILD_USERNAME, CHILD_EMAIL, CHILD_PASSWORD)
     confirm_roles()
+    restart_librechat(base)
     token, _admin_id = login(base, ADMIN_EMAIL, ADMIN_PASSWORD)
     _child_token, child_id = login(base, CHILD_EMAIL, CHILD_PASSWORD)
     model = model_id(models_url)
