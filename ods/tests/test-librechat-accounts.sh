@@ -14,5 +14,6 @@ grep -q 'familyai-ods-agent' "$yaml"
 grep -q 'familyai-usa-history-agent' "$yaml"
 grep -q 'MIN_PASSWORD_LENGTH: "5"' "$compose"
 grep -q 'seed-accounts.py' "$phase"
+grep -q -- '--docker-cmd' "$phase"
 python3 "$seed" --self-check
 echo "librechat accounts ok"

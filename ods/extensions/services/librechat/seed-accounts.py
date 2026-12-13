@@ -44,6 +44,31 @@ class SeedError(RuntimeError):
     pass
 
 
+# The installer uses "sudo docker" when this process is not in the docker group yet.
+docker_cmd = ["docker"]
+
+
+def run_docker(args, input_text=None):
+    commands = [docker_cmd]
+    if docker_cmd == ["docker"]:
+        commands.append(["sudo", "-n", "docker"])
+    last = None
+    for command in commands:
+        last = subprocess.run(
+            command + args,
+            input=input_text,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if last.returncode == 0:
+            return last
+        err = ((last.stderr or "") + (last.stdout or "")).lower()
+        if "permission denied" not in err or command != ["docker"]:
+            return last
+    return last
+
+
 def request_json(method, url, payload=None, token=None, timeout=60):
     data = None
     headers = {"Accept": "application/json"}
@@ -143,12 +168,9 @@ db.users.updateOne(
   { $set: { role: "USER", emailVerified: true } }
 )
 """
-    completed = subprocess.run(
-        ["docker", "exec", "-i", "ods-librechat-mongodb", "mongosh", "--quiet", "LibreChat"],
-        input=script,
-        text=True,
-        capture_output=True,
-        check=False,
+    completed = run_docker(
+        ["exec", "-i", "ods-librechat-mongodb", "mongosh", "--quiet", "LibreChat"],
+        input_text=script,
     )
     if completed.returncode != 0:
         raise SeedError(completed.stderr.strip() or "mongosh could not update the accounts")
@@ -270,12 +292,7 @@ def wait_ready(base):
 
 
 def restart_librechat(base):
-    completed = subprocess.run(
-        ["docker", "restart", "ods-librechat"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    completed = run_docker(["restart", "ods-librechat"])
     if completed.returncode != 0:
         raise SeedError(completed.stderr.strip() or "could not restart LibreChat")
     wait_ready(base)
@@ -323,8 +340,11 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:3080")
     parser.add_argument("--yaml")
     parser.add_argument("--models-url", default="http://127.0.0.1:11434/v1/models")
+    parser.add_argument("--docker-cmd", default="docker")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args()
+    global docker_cmd
+    docker_cmd = args.docker_cmd.split()
     try:
         if args.self_check:
             self_check()

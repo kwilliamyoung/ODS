@@ -503,6 +503,7 @@ if ! $DRY_RUN && [[ "${ENABLE_LIBRECHAT:-false}" == "true" ]]; then
         --base-url "http://127.0.0.1:${_librechat_port}" \
         --yaml "$INSTALL_DIR/extensions/services/librechat/librechat.yaml" \
         --models-url "http://127.0.0.1:${_llama_port}/v1/models" \
+        --docker-cmd "${DOCKER_CMD:-docker}" \
         || return 1
     unset _librechat_port _llama_port
 fi
