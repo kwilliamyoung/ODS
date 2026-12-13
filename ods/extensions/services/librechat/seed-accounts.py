@@ -192,13 +192,18 @@ db.roles.updateOne(
       "permissions.AGENTS.SHARE_PUBLIC": false
   }}
 )
+const saved = db.roles.findOne({ name: "ADMIN" })
+if (!saved || !saved.permissions || !saved.permissions.AGENTS || saved.permissions.AGENTS.CREATE !== true) {
+  quit(2)
+}
 """
     completed = run_docker(
         ["exec", "-i", "ods-librechat-mongodb", "mongosh", "--quiet", "LibreChat"],
         input_text=script,
     )
     if completed.returncode != 0:
-        raise SeedError(completed.stderr.strip() or "mongosh could not update the accounts")
+        detail = (completed.stderr or completed.stdout or "").strip()
+        raise SeedError(detail or "mongosh could not update the accounts")
 
 
 def model_id(models_url):
@@ -323,12 +328,28 @@ def restart_librechat(base):
     wait_ready(base)
 
 
+def strip_agent_lock(text):
+    kept = []
+    for line in text.splitlines():
+        if line.strip() in ("create: false", "share: false", "public: false"):
+            continue
+        kept.append(line)
+    if text.endswith("\n"):
+        return "\n".join(kept) + "\n"
+    return "\n".join(kept)
+
+
 def seed(base, yaml_path, models_url):
     wait_ready(base)
+    with open(yaml_path, encoding="utf-8") as handle:
+        original = handle.read()
+    unlocked = strip_agent_lock(original)
+    if unlocked != original:
+        with open(yaml_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(unlocked)
     register(base, "Admin", ADMIN_USERNAME, ADMIN_EMAIL, ADMIN_PASSWORD)
     register(base, "Child", CHILD_USERNAME, CHILD_EMAIL, CHILD_PASSWORD)
     confirm_roles()
-    restart_librechat(base)
     token, _admin_id = login(base, ADMIN_EMAIL, ADMIN_PASSWORD)
     _child_token, child_id = login(base, CHILD_EMAIL, CHILD_PASSWORD)
     model = model_id(models_url)
@@ -342,6 +363,7 @@ def seed(base, yaml_path, models_url):
         with open(yaml_path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(updated)
         restart_librechat(base)
+        confirm_roles()
     print("LibreChat admin  %s  /  %s" % (ADMIN_EMAIL, ADMIN_PASSWORD))
     print("LibreChat child  %s  /  %s  (USA History only)" % (CHILD_EMAIL, CHILD_PASSWORD))
 

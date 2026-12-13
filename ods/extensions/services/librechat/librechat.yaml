@@ -8,11 +8,6 @@ version: 1.2.8
 cache: true
 interface:
   modelSelect: false
-  agents:
-    use: true
-    create: false
-    share: false
-    public: false
 endpoints:
   custom:
     - name: "ODS"
